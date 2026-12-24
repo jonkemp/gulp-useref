@@ -1,6 +1,6 @@
 {
   "name": "gulp-useref",
-  "version": "5.0.0",
+  "version": "6.0.0-rc.1",
   "description": "Parse build blocks in HTML files to replace references to non-optimized scripts or stylesheets.",
   "main": "index.js",
   "directories": {
@@ -9,12 +9,12 @@
   "dependencies": {
     "event-stream": "^4.0.1",
     "extend": "^3.0.2",
-    "glob": "^15.0.9",
+    "glob": "^15.0.10",
     "gulp-concat": "^2.6.1",
     "gulp-if": "^3.0.0",
     "plugin-error": "^2.0.1",
-    "through2": "^5.0.12",
-    "useref": "^1.4.4",
+    "through2": "^5.0.14",
+    "useref": "^1.4.5",
     "vinyl-fs": "^3.0.3"
   },
   "devDependencies": {
