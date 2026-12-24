@@ -123,6 +123,21 @@ The resulting HTML would be:
 
 See [useref](https://github.com/jonkemp/useref) for more information.
 
+### CSS imports
+
+gulp-useref bundles the stylesheets listed in the HTML build block. It leaves CSS `@import` rules in place without copying the files they reference. Browsers ignore an `@import` that comes after an ordinary style rule, which can happen when you concatenate stylesheets.
+
+If `css/main.css` starts with `@import url("./fontawesome.css");`, remove that unconditional import and list the files in the same order in your HTML.
+
+```html
+<!-- build:css css/site.css -->
+<link rel="stylesheet" href="css/fontawesome.css">
+<link rel="stylesheet" href="css/main.css">
+<!-- endbuild -->
+```
+
+Copy any referenced fonts or images to the paths their URLs resolve to relative to `css/site.css`. If you need to keep imports in the source CSS, use a CSS preprocessor to resolve them before concatenation.
+
 ## API
 
 ### useref(options [, transformStream1 [, transformStream2 [, ... ]]])
