@@ -227,7 +227,7 @@ describe('bulk files', function () {
 
         gulp.src('test/fixtures/04.html')
             .pipe(useref())
-            .pipe(through.obj({ highWaterMark: 1 }, (newFile, enc, callback) => {
+            .pipe(through.objectTransform({ highWaterMark: 1 }, (newFile, enc, callback) => {
                 fileCount++;
                 setTimeout(callback, 750);
             }, cb => {

@@ -893,7 +893,7 @@ describe('useref()', function() {
 
         gulp.src('test/fixtures/11.html')
             .pipe(assets)
-            .pipe(through.obj((newFile, enc, callback) => {
+            .pipe(through.objectTransform((newFile, enc, callback) => {
                 const assetpath = [
                     `${__dirname}/fixtures/11.html`,
                     `${__dirname}/fixtures/scripts/this.js`,
