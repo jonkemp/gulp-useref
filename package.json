@@ -56,6 +56,6 @@
   "license": "MIT",
   "overrides": {
     "glob@>=9 <=14.0.1": "^14.0.6",
-    "minimatch@^10": "^11.0.1"
+    "minimatch@^10": "^11.0.10"
   }
 }
