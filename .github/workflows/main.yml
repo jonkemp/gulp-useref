@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [22.x, 24.x]
+        node-version: ["22.13.0", 22.x, 24.x, 26.x]
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,9 +33,12 @@ jobs:
     - run: npm ci
     - run: npm run lint
     - run: npm test
-    - run: npm run coveralls
+    - name: Generate coverage
+      if: matrix.node-version == '24.x'
+      run: npm run coveralls
 
     - name: Coveralls
+      if: matrix.node-version == '24.x'
       uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2.3.8
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}

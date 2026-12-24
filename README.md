@@ -21,7 +21,21 @@ or
 
 please read the Migration Notes below.
 
-## Install
+## Testing version 6
+
+Version 6 requires Node.js 22.13.0 or later. If you cannot upgrade Node.js yet, keep your project on gulp-useref 5.
+
+The plugin still uses CommonJS. Version 6 loads the ES module exported by through2 v5 via `require()`. Node.js 22.11 fails to load it, and 22.12 emits an experimental warning. The 22.13 minimum also matches the development tools.
+
+To test the release candidate from a local checkout, run `npm pack` in this repository. Install the resulting tarball in a test project.
+
+```sh
+npm install --save-dev /path/to/gulp-useref-6.0.0-rc.1.tgz
+```
+
+Run your usual Gulp build and check the generated HTML, script order, stylesheet paths and any additional streams. To return to version 5, run `npm install --save-dev gulp-useref@5`.
+
+## Install the stable release
 
 Install with [npm](https://npmjs.org/package/gulp-useref)
 

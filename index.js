@@ -6,149 +6,147 @@ const useref = require('useref');
 const getGlobs = require('./lib/getGlobs');
 const addFilesFromExtStreams = require('./lib/addFilesFromExtStreams');
 const addHtmlToStream = require('./lib/addHtmlToStream');
-const unprocessedCounter = require('./lib/unprocessedCounter')();
-const end = require('./lib/end')();
-const additionalFiles = [];
-let transforms;
-let pluginOptions;
+const createUnprocessedCounter = require('./lib/unprocessedCounter');
+const createEnd = require('./lib/end');
 
-function handleAdditionalStreams(additionalStreams) {
-    let _additionalStreams = additionalStreams;
-
-    if (!Array.isArray(additionalStreams)) {
-        _additionalStreams = [ additionalStreams ];
-    }
-
-    // filters stream to select needed files
-    return _additionalStreams.map(stream => stream.pipe(es.through(file => {
-        additionalFiles.push(file);
-    })));
-}
-
-function addAssetsToStream(paths, files) {
-    const self = this;
-    const gulpif = require('gulp-if');
-    const concat = require('gulp-concat');
-    const vfs = require('vinyl-fs');
-    const extend = require('extend');
-    let src;
-    let globs;
-    const name = paths.name;
-    const basePath = paths.basePath;
-    const filepaths = files[name].assets;
-    const type = paths.type;
-    const options = extend({}, pluginOptions);
-    const gulpConcatOptions = {};
-
-    if (!filepaths.length) {
-        return;
-    }
-
-    unprocessedCounter.increment();
-
-    // Get relative file paths and join with search paths to send to vinyl-fs
-    globs = filepaths
-        .filter(url => !/^(?:\w+:)?\/\//.test(url)) // test if url is relative
-        .map(filepath => {
-            paths.filepath = filepath;
-
-            return getGlobs(paths, files);
-        });
-
-    src = vfs.src(globs, {
-        base: basePath,
-        nosort: true
-    })
-        .on('error', err => {
-            self.emit('error', new Error(err));
-        });
-
-    // add files from external streams
-    src = addFilesFromExtStreams.call(self, additionalFiles, globs, src);
-
-    // If any external transforms were included, pipe all files to them first
-    transforms.forEach(fn => {
-        src = src.pipe(fn(name));
-    });
-
-    // option for newLine in gulp-concat
-    if (Object.prototype.hasOwnProperty.call(options, 'newLine')) {
-        if (options.newLine === ';' && type === 'css') {
-            options.newLine = null;
-        }
-        gulpConcatOptions.newLine = options.newLine;
-    }
-
-    // Add assets to the stream
-    // If noconcat option is false, concat the files first.
-    src
-        .pipe(gulpif(!options.noconcat, concat(name, gulpConcatOptions)))
-        .pipe(through.obj((newFile, encoding, callback) => {
-            // specify an output path relative to the cwd
-            if (options.base) {
-                newFile.path = path.join(options.base, name);
-                newFile.base = options.base;
-            }
-
-            // add file to the asset stream
-            self.push(newFile);
-            callback();
-        }))
-        .on('finish', () => {
-            const unprocessed = unprocessedCounter.decrement();
-
-            if (unprocessed === 0 && end.get()) {
-                // end the asset stream
-                end.fn();
-            }
-        });
-}
-
-function processAssets({ cwd }, basePath, data) {
-    const self = this;
-    const types = pluginOptions.types || [ 'css', 'js' ];
-
-    types.forEach(type => {
-        const files = data[type];
-        let name;
-
-        if (!files) {
-            return;
-        }
-
-        for (name in files) {
-            addAssetsToStream.call(self, {
-                name,
-                basePath,
-                searchPath: pluginOptions.searchPath,
-                cwd,
-                transformPath: pluginOptions.transformPath,
-                type
-            }, files);
-        }
-    });
-}
-
-module.exports = function (options) {
-    const opts = options || {};
+module.exports = function (pluginOptions) {
+    const opts = pluginOptions || {};
+    const transforms = Array.prototype.slice.call(arguments, 1);
+    const additionalFiles = [];
+    const unprocessedCounter = createUnprocessedCounter();
+    const end = createEnd();
     let waitForAssets;
     let additionalStreams;
 
-    pluginOptions = opts;
-    transforms = Array.prototype.slice.call(arguments, 1);
+    function handleAdditionalStreams(streams) {
+        let _additionalStreams = streams;
+
+        if (!Array.isArray(streams)) {
+            _additionalStreams = [ streams ];
+        }
+
+        // filters stream to select needed files
+        return _additionalStreams.map(stream => stream.pipe(es.through(file => {
+            additionalFiles.push(file);
+        })));
+    }
+
+    function addAssetsToStream(paths, files) {
+        const self = this;
+        const gulpif = require('gulp-if');
+        const concat = require('gulp-concat');
+        const vfs = require('vinyl-fs');
+        const extend = require('extend');
+        let src;
+        let globs;
+        const name = paths.name;
+        const basePath = paths.basePath;
+        const filepaths = files[name].assets;
+        const type = paths.type;
+        const options = extend({}, opts);
+        const gulpConcatOptions = {};
+
+        if (!filepaths.length) {
+            return;
+        }
+
+        unprocessedCounter.increment();
+
+        // Get relative file paths and join with search paths to send to vinyl-fs
+        globs = filepaths
+            .filter(url => !/^(?:\w+:)?\/\//.test(url)) // test if url is relative
+            .map(filepath => {
+                paths.filepath = filepath;
+
+                return getGlobs(paths, files);
+            });
+
+        src = vfs.src(globs, {
+            base: basePath,
+            nosort: true
+        })
+            .on('error', err => {
+                self.emit('error', new Error(err));
+            });
+
+        // add files from external streams
+        src = addFilesFromExtStreams.call(self, additionalFiles, globs, src);
+
+        // If any external transforms were included, pipe all files to them first
+        transforms.forEach(fn => {
+            src = src.pipe(fn(name));
+        });
+
+        // option for newLine in gulp-concat
+        if (Object.prototype.hasOwnProperty.call(options, 'newLine')) {
+            if (options.newLine === ';' && type === 'css') {
+                options.newLine = null;
+            }
+            gulpConcatOptions.newLine = options.newLine;
+        }
+
+        // Add assets to the stream
+        // If noconcat option is false, concat the files first.
+        src
+            .pipe(gulpif(!options.noconcat, concat(name, gulpConcatOptions)))
+            .pipe(through.objectTransform((newFile, encoding, callback) => {
+                // specify an output path relative to the cwd
+                if (options.base) {
+                    newFile.path = path.join(options.base, name);
+                    newFile.base = options.base;
+                }
+
+                // add file to the asset stream
+                self.push(newFile);
+                callback();
+            }))
+            .on('finish', () => {
+                const unprocessed = unprocessedCounter.decrement();
+
+                if (unprocessed === 0 && end.get()) {
+                    // end the asset stream
+                    end.fn();
+                }
+            });
+    }
+
+    function processAssets({ cwd }, basePath, data) {
+        const self = this;
+        const types = opts.types || [ 'css', 'js' ];
+
+        types.forEach(type => {
+            const files = data[type];
+            let name;
+
+            if (!files) {
+                return;
+            }
+
+            for (name in files) {
+                addAssetsToStream.call(self, {
+                    name,
+                    basePath,
+                    searchPath: opts.searchPath,
+                    cwd,
+                    transformPath: opts.transformPath,
+                    type
+                }, files);
+            }
+        });
+    }
 
     // If any external streams were included, add matched files to src
     if (opts.additionalStreams) {
         additionalStreams = handleAdditionalStreams(opts.additionalStreams);
 
         // If we have additional streams, wait for them to run before continuing
-        waitForAssets = es.merge(additionalStreams).pipe(through.obj());
+        waitForAssets = es.merge(additionalStreams).pipe(through.objectTransform());
     } else {
         // Else, create a fake stream
-        waitForAssets = through.obj();
+        waitForAssets = through.objectTransform();
     }
 
-    return through.obj(function (file, enc, cb) {
+    return through.objectTransform(function (file, enc, cb) {
         const self = this;
 
         waitForAssets.pipe(es.wait(() => {

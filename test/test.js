@@ -893,7 +893,7 @@ describe('useref()', function() {
 
         gulp.src('test/fixtures/11.html')
             .pipe(assets)
-            .pipe(through.obj((newFile, enc, callback) => {
+            .pipe(through.objectTransform((newFile, enc, callback) => {
                 const assetpath = [
                     `${__dirname}/fixtures/11.html`,
                     `${__dirname}/fixtures/scripts/this.js`,
@@ -914,6 +914,83 @@ describe('useref()', function() {
                 fileCount.should.equal(5);
                 done();
             }));
+    });
+});
+
+describe('plugin instances', () => {
+    it('should not leak additionalStreams files into later instances', done => {
+        const extStream = gulp.src('test/fixtures/scripts/that.js')
+            .pipe(rename('renamedthat.js'));
+
+        const first = useref({
+            noconcat: true,
+            additionalStreams: [extStream]
+        });
+
+        gulp.src('test/fixtures/11.html')
+            .pipe(first)
+            .pipe(through.objectTransform((newFile, enc, callback) => {
+                callback();
+            }, () => {
+                const second = useref();
+                const paths = [];
+
+                second.on('data', newFile => {
+                    paths.push(path.basename(newFile.path));
+                });
+                second.on('end', () => {
+                    paths.sort().should.eql([ '01.html', 'combined.css' ]);
+                    done();
+                });
+
+                second.write(getFixture('01.html'));
+                second.end();
+            }));
+    });
+
+    it('should keep options and transforms isolated across concurrent instances', done => {
+        const marker = Buffer.from('\n/* transformed */\n');
+        const transform = () => through.objectTransform((newFile, enc, callback) => {
+            newFile.contents = Buffer.concat([newFile.contents, marker]);
+
+            callback(null, newFile);
+        });
+        const concatStream = useref();
+        const noConcatStream = useref({ noconcat: true }, transform);
+        const concatPaths = [];
+        const noConcatPaths = [];
+        let finished = 0;
+
+        function check() {
+            if (++finished < 2) {
+                return;
+            }
+
+            concatPaths.sort().should.eql([ '01.html', 'combined.css' ]);
+            noConcatPaths.sort().should.eql([ '01.html', 'one.css', 'two.css' ]);
+            done();
+        }
+
+        concatStream.on('data', newFile => {
+            if (path.basename(newFile.path) === 'combined.css') {
+                String(newFile.contents).should.not.containEql('/* transformed */');
+            }
+            concatPaths.push(path.basename(newFile.path));
+        });
+        concatStream.on('end', check);
+
+        noConcatStream.on('data', newFile => {
+            if (path.extname(newFile.path) === '.css') {
+                String(newFile.contents).should.containEql('/* transformed */');
+            }
+            noConcatPaths.push(path.basename(newFile.path));
+        });
+        noConcatStream.on('end', check);
+
+        concatStream.write(getFixture('01.html'));
+        concatStream.end();
+        noConcatStream.write(getFixture('01.html'));
+        noConcatStream.end();
     });
 });
 
