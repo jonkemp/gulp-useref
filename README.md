@@ -21,6 +21,12 @@ or
 
 please read the Migration Notes below.
 
+## Node.js support for version 6
+
+The version 6 development branch requires Node.js 22.13.0 or later. Use a supported LTS release for production. If you cannot upgrade Node.js yet, keep your project on gulp-useref 5.
+
+The plugin still uses CommonJS. Version 6 loads the ES module exported by through2 v5 via `require()`. Node.js 22.11 fails to load it, and 22.12 emits an experimental warning. The 22.13 minimum also matches the development tools.
+
 ## Install
 
 Install with [npm](https://npmjs.org/package/gulp-useref)

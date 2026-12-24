@@ -83,7 +83,7 @@ function addAssetsToStream(paths, files) {
     // If noconcat option is false, concat the files first.
     src
         .pipe(gulpif(!options.noconcat, concat(name, gulpConcatOptions)))
-        .pipe(through.obj((newFile, encoding, callback) => {
+        .pipe(through.objectTransform((newFile, encoding, callback) => {
             // specify an output path relative to the cwd
             if (options.base) {
                 newFile.path = path.join(options.base, name);
@@ -142,13 +142,13 @@ module.exports = function (options) {
         additionalStreams = handleAdditionalStreams(opts.additionalStreams);
 
         // If we have additional streams, wait for them to run before continuing
-        waitForAssets = es.merge(additionalStreams).pipe(through.obj());
+        waitForAssets = es.merge(additionalStreams).pipe(through.objectTransform());
     } else {
         // Else, create a fake stream
-        waitForAssets = through.obj();
+        waitForAssets = through.objectTransform();
     }
 
-    return through.obj(function (file, enc, cb) {
+    return through.objectTransform(function (file, enc, cb) {
         const self = this;
 
         waitForAssets.pipe(es.wait(() => {
