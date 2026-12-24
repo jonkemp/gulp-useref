@@ -66,7 +66,7 @@ module.exports = function (pluginOptions) {
             nosort: true
         })
             .on('error', err => {
-                self.emit('error', new Error(err));
+                self.emit('error', new PluginError('gulp-useref', err));
             });
 
         // add files from external streams

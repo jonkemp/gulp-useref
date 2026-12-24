@@ -1000,7 +1000,8 @@ describe('on error', () => {
         const stream = useref();
 
         stream.on('error', err => {
-            err.should.match(/File not found with singular glob/);
+            err.should.have.property('plugin', 'gulp-useref');
+            err.message.should.match(/File not found with singular glob/);
             done();
         });
 
