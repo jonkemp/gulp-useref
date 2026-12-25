@@ -3,8 +3,8 @@
 ## Commands
 - Restore dependencies with `npm ci`. The plugin is CommonJS but loads `through2` v5's ESM export via `require()`, so Node >= 22.13.0 is required (`engines.node`; 22.11 fails to load it and 22.12 warns).
 - `npm test` runs Mocha over `test/*.js` (~4s); focus a single test with `npx mocha --grep "<name>"`.
-- `npm run lint` runs `gulp lint`, which calls ESLint with `--fix-dry-run`: it fails on non-fixable errors but neither writes nor fails on auto-fixable style violations. Use `npx eslint '*.js' 'lib/*.js'` for a strict check; `gulpfile.js` is excluded by `eslint.config.cjs`.
-- CI (`.github/workflows/main.yml`): `npm ci` -> `npm run lint` -> `npm test` on Node 22.13.0, 22.x, 24.x, 26.x; coverage (`npm run coveralls` + Coveralls upload) runs only on 24.x so matrix jobs don't race on a single Coveralls build. PRs also run dependency review, failing on high-severity dependency changes.
+- `npm run lint` runs `gulp lint` (`eslint '*.js' 'lib/*.js'`): it fails on lint errors (including fixable ones) but does not write fixes. `gulpfile.js` is excluded by `eslint.config.cjs`.
+- CI (`.github/workflows/main.yml`): Linux runs `npm ci` -> `npm run lint` -> `npm test` on Node 22.13.0, 22.x, 24.x, 26.x; coverage (`npm run coveralls` + Coveralls upload) runs only on 24.x so matrix jobs don't race on a single Coveralls build. A separate Windows job runs lint + test on Node 22.x and 24.x. PRs also run dependency review, failing on high-severity dependency changes.
 
 ## Structure and gotchas
 - No build step: CommonJS `index.js` is the entrypoint (`useref(options, ...transforms)`), `lib/` holds stream helpers, and `files` publishes only `index.js` and `lib/`.

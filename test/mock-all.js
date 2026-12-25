@@ -229,7 +229,7 @@ describe('bulk files', function () {
             .pipe(useref())
             .pipe(through.objectTransform({ highWaterMark: 1 }, (newFile, enc, callback) => {
                 fileCount++;
-                setTimeout(callback, 750);
+                setTimeout(callback, 150);
             }, cb => {
                 fileCount.should.equal(5);
                 done();

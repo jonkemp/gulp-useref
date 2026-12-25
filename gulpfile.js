@@ -9,7 +9,7 @@ const paths = {
     scripts: ['./*.js', './lib/*.js', '!./gulpfile.js']
 };
 
-gulp.task('lint', () => spawn(process.execPath, [eslintCli, '--fix-dry-run', '*.js', 'lib/*.js'], {
+gulp.task('lint', () => spawn(process.execPath, [eslintCli, '*.js', 'lib/*.js'], {
     stdio: 'inherit'
 }));
 
