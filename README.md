@@ -135,6 +135,21 @@ The resulting HTML would be:
 </html>
 ```
 
+Extra parameters on the build block are copied onto the replacement tag. For example, to keep `defer` on the bundled script:
+
+```html
+<!-- build:js scripts/vendor.js defer -->
+<script src="scripts/one.js"></script>
+<script src="scripts/two.js"></script>
+<!-- endbuild -->
+```
+
+becomes:
+
+```html
+<script src="scripts/vendor.js" defer></script>
+```
+
 See [useref](https://github.com/jonkemp/useref) for more information.
 
 ### CSS imports
