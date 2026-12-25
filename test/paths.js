@@ -27,7 +27,7 @@ describe('path resolution', () => {
             srcPath: '../../css/one.css'
         });
 
-        pattern.should.endWith(path.sep + '..' + path.sep + '..' + path.sep + 'css' + path.sep + 'one.css');
+        pattern.replace(/\\/g, '/').should.endWith('/../../css/one.css');
         path.normalize(getGlobs(paths, { 'bundle.css': {} })).should.equal(expected);
     });
 
