@@ -52,17 +52,18 @@ describe('useref()', function() {
     it('file should pass through', done => {
         let a = 0;
 
+        const fakePath = path.normalize('/test/fixture/file.js');
         const fakeFile = new Vinyl({
-            path: '/test/fixture/file.js',
-            cwd: '/test/',
-            base: '/test/fixture/',
+            path: fakePath,
+            cwd: path.normalize('/test/'),
+            base: path.normalize('/test/fixture/'),
             contents: Buffer.from('wadup();')
         });
 
         const stream = useref();
         stream.on('data', newFile => {
             should.exist(newFile.contents);
-            newFile.path.should.equal('/test/fixture/file.js');
+            newFile.path.should.equal(fakePath);
             newFile.relative.should.equal('file.js');
             ++a;
         });
@@ -914,6 +915,52 @@ describe('useref()', function() {
                 fileCount.should.equal(5);
                 done();
             }));
+    });
+
+    it('should include all additionalStreams assets across repeated runs', function (done) {
+        this.timeout(10000);
+        const expected = [
+            '11.html',
+            'anotherone.js',
+            'renamedthat.js',
+            'renamedyet.js',
+            'this.js'
+        ];
+        let remaining = 10;
+
+        function run() {
+            const extStream1 = gulp.src('test/fixtures/scripts/that.js')
+                .pipe(through.objectTransform((file, enc, callback) => {
+                    setTimeout(() => callback(null, file), 5);
+                }))
+                .pipe(rename('renamedthat.js'));
+
+            const extStream2 = gulp.src('test/fixtures/scripts/yetonemore.js')
+                .pipe(through.objectTransform((file, enc, callback) => {
+                    setTimeout(() => callback(null, file), 15);
+                }))
+                .pipe(rename('renamedyet.js'));
+
+            const names = [];
+
+            gulp.src('test/fixtures/11.html')
+                .pipe(useref({
+                    noconcat: true,
+                    additionalStreams: [extStream1, extStream2]
+                }))
+                .pipe(through.objectTransform((newFile, enc, callback) => {
+                    names.push(path.basename(newFile.path));
+                    callback();
+                }, () => {
+                    names.sort().should.eql(expected);
+                    if (--remaining === 0) {
+                        return done();
+                    }
+                    run();
+                }));
+        }
+
+        run();
     });
 });
 
