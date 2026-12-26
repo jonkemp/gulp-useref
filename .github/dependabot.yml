@@ -14,11 +14,9 @@ updates:
       npm-security-runtime:
         applies-to: security-updates
         dependency-type: production
-        update-types: [minor, patch]
       npm-security-development:
         applies-to: security-updates
         dependency-type: development
-        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -27,3 +25,6 @@ updates:
     groups:
       actions:
         update-types: [minor, patch]
+      actions-security:
+        applies-to: security-updates
+        patterns: ['*']
