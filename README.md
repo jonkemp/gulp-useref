@@ -30,7 +30,7 @@ The plugin still uses CommonJS. Version 6 loads the ES module exported by throug
 To test the release candidate from a local checkout, run `npm pack` in this repository. Install the resulting tarball in a test project.
 
 ```sh
-npm install --save-dev /path/to/gulp-useref-6.0.0-rc.1.tgz
+npm install --save-dev /path/to/gulp-useref-6.0.0-rc.2.tgz
 ```
 
 Run your usual Gulp build and check the generated HTML, script order, stylesheet paths and any additional streams. To return to version 5, run `npm install --save-dev gulp-useref@5`.
