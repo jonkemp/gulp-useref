@@ -135,6 +135,21 @@ The resulting HTML would be:
 </html>
 ```
 
+Extra parameters on the build block are copied onto the replacement tag. For example, to keep `defer` on the bundled script:
+
+```html
+<!-- build:js scripts/vendor.js defer -->
+<script src="scripts/one.js"></script>
+<script src="scripts/two.js"></script>
+<!-- endbuild -->
+```
+
+becomes:
+
+```html
+<script src="scripts/vendor.js" defer></script>
+```
+
 See [useref](https://github.com/jonkemp/useref) for more information.
 
 ### CSS imports
@@ -193,7 +208,25 @@ Specify the location to search for asset files, relative to the current working 
 Type: `String`  
 Default: `process.cwd()`  
 
-Specify the output folder relative to the cwd.
+Set the base path for emitted asset files: the asset's `file.path` becomes
+`path.join(options.base, <build block target>)` and `file.base` is set to
+`options.base` (so `file.relative` stays the build block target).
+
+`options.base` does **not** override `gulp.dest()`: the final output directory
+is determined by `gulp.dest()`. If you want assets written under a specific
+folder, pass that folder to `gulp.dest()` (and, if you use `options.base`, set
+it to the same path):
+
+```js
+gulp.task('default', function () {
+    return gulp.src('src/*.html')
+        .pipe(useref({ searchPath: 'static', base: 'dist/some/other/directory' }))
+        .pipe(gulp.dest('dist/some/other/directory'));
+});
+```
+
+The `href`/`src` written into the HTML comes from the build block target; see
+`options.transformTargetPath` to prefix it without moving the emitted files.
 
 #### options.noAssets
 
@@ -234,6 +267,30 @@ gulp.task('default', function () {
     // use gulp-useref normally
     return gulp.src('src/index.html')
         .pipe(useref({ additionalStreams: [tsStream] }))
+        .pipe(gulp.dest('dist'));
+});
+```
+
+#### options.transformTargetPath
+
+Type: `Function` (`(targetPath, type) => string`)  
+Default: `none`
+
+Modify the `href`/`src` written into the HTML for a build block, without
+changing where the generated asset file is emitted. Useful when templates are
+deployed under a different URL prefix (for example a CMS or PHP theme):
+
+```js
+var gulp = require('gulp'),
+    useref = require('gulp-useref');
+
+gulp.task('default', function () {
+    return gulp.src('app/*.html')
+        .pipe(useref({
+            transformTargetPath: function (targetPath, type) {
+                return '<?php bloginfo("template_directory"); ?>/' + targetPath;
+            }
+        }))
         .pipe(gulp.dest('dist'));
 });
 ```
