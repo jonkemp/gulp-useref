@@ -1,4 +1,4 @@
-# [gulp](https://github.com/gulpjs/gulp)-useref ![Build Status](https://github.com/jonkemp/gulp-useref/actions/workflows/main.yml/badge.svg?branch=master) [![Coverage Status](https://coveralls.io/repos/jonkemp/gulp-useref/badge.svg?branch=master&service=github)](https://coveralls.io/github/jonkemp/gulp-useref?branch=master)
+# [gulp](https://github.com/gulpjs/gulp)-useref ![Build Status](https://github.com/jonkemp/gulp-useref/actions/workflows/main.yml/badge.svg?branch=master)
 
 [![NPM](https://nodei.co/npm/gulp-useref.png?downloads=true)](https://nodei.co/npm/gulp-useref/)
 
@@ -382,3 +382,23 @@ See the [CONTRIBUTING Guidelines](https://github.com/jonkemp/gulp-useref/blob/ma
 ## License
 
 MIT © [Jonathan Kemp](http://jonkemp.com)
+
+## Coverage
+
+Use Node 24 with full Git history. Run `npm run coverage:gate` for a fresh
+suite and both checks, `npm run coverage` for reports alone, or
+`npm run test:coverage-gate` for policy fixtures.
+
+The inventory covers `index.js` and all JavaScript in `lib/`.
+The c8 line floor is 356/360, measured using the tests from `c3daeb6`.
+The old nyc count was 167/169. The providers count lines differently.
+At least 80% of changed code lines must have hits. Blanks, comments and
+lines containing only grouping delimiters, commas or semicolons are excluded
+from this comparison. Zero eligible lines is N/A. Branches, statements
+and functions are informational.
+
+The Linux Node 24 job reports missed lines in the Actions summary and keeps
+`gate.json`, `coverage-final.json` and `lcov.info` for seven days.
+PRs compare with the merge base and pushes with the previous tip.
+Clean local and manual runs use the first parent. A root commit counts all
+production lines. Local edits compare with HEAD.
