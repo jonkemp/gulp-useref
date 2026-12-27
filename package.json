@@ -19,14 +19,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "acorn": "^8.19.2",
     "async-once": "^2.0.0",
+    "c8": "^12.0.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
     "gulp": "^5.0.1",
     "gulp-rename": "^2.0.0",
+    "istanbul-lib-coverage": "^3.2.2",
     "mocha": "^12.0.3",
     "mock-gulp-dest": "^0.1.1",
-    "nyc": "^18.0.0",
     "should": "*",
     "vinyl": "^3.0.1"
   },
@@ -36,8 +38,9 @@
   "scripts": {
     "test": "mocha",
     "lint": "gulp lint",
-    "coverage": "nyc npm test && nyc report",
-    "coveralls": "nyc npm test && nyc report --reporter=lcov"
+    "coverage": "c8 --all --include=index.js --include=\"lib/**/*.js\" --reporter=text --reporter=json --reporter=lcovonly mocha --fail-zero",
+    "coverage:gate": "node tooling/coverage.cjs",
+    "test:coverage-gate": "node --test tooling/coverage.test.cjs"
   },
   "files": [
     "index.js",
