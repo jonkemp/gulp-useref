@@ -58,7 +58,7 @@
   "author": "Jonathan Kemp <kempdogg@gmail.com> (http://jonkemp.com/)",
   "license": "MIT",
   "overrides": {
-    "glob@>=9 <=14.0.1": "^14.0.6",
+    "glob@>=9 <15": "^15.0.14",
     "minimatch@^10": "^11.0.10"
   }
 }
