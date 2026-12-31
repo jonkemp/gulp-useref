@@ -15,7 +15,7 @@
     "plugin-error": "^2.0.1",
     "through2": "^5.0.14",
     "useref": "^1.4.5",
-    "vinyl-fs": "^3.0.3"
+    "vinyl-fs": "^4.0.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
